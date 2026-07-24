@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado · DATAPREV 2024 · ATI Desenvolvimento de Software</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --navy:#0f2a44;
+    --navy-2:#163a5c;
+    --paper:#eef1f4;
+    --card:#ffffff;
+    --ink:#152233;
+    --muted:#5b6b7c;
+    --line:#d7dde3;
+    --gold:#c9a227;
+    --ok:#1e7a46;
+    --ok-bg:#e6f4ec;
+    --bad:#a3312b;
+    --bad-bg:#fbe9e7;
+    --anul:#8a7a3d;
+    --anul-bg:#fbf3d9;
+    font-family: "IBM Plex Sans", Arial, sans-serif;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"IBM Plex Sans",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"IBM Plex Mono",monospace;}
+
+  /* ===== Header : "cabeçalho de prova" ===== */
+  header.exam-head{
+    background:linear-gradient(180deg,var(--navy) 0%, var(--navy-2) 100%);
+    color:#fff; padding:28px 20px 22px;
+    border-bottom:6px solid var(--gold);
+  }
+  .head-inner{max-width:920px;margin:0 auto;}
+  .head-eyebrow{
+    font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:#bcd0e3; margin-bottom:6px;
+  }
+  .head-title{font-size:22px; font-weight:700; margin:0 0 4px;}
+  .head-sub{font-size:13.5px; color:#c9d7e5; margin:0;}
+  .head-meta{
+    display:flex; gap:22px; margin-top:16px; flex-wrap:wrap;
+    font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:#9db4c9;
+  }
+  .head-meta b{color:#fff; font-weight:600;}
+
+  /* ===== progress / cartão-resposta strip ===== */
+  .tracker-wrap{
+    position:sticky; top:0; z-index:20;
+    background:var(--card); border-bottom:1px solid var(--line);
+    box-shadow:0 2px 10px rgba(15,42,68,.06);
+  }
+  .tracker{
+    max-width:920px; margin:0 auto; padding:10px 20px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .tracker-bar{flex:1; height:7px; background:var(--line); border-radius:4px; overflow:hidden;}
+  .tracker-fill{height:100%; background:var(--navy-2); width:0%; transition:width .25s ease;}
+  .tracker-count{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); white-space:nowrap;}
+  .tracker-btn{
+    background:var(--gold); color:#2b2205; border:none; border-radius:6px;
+    padding:8px 14px; font-weight:700; font-size:12.5px; cursor:pointer;
+    letter-spacing:.02em; white-space:nowrap;
+  }
+  .tracker-btn:hover{filter:brightness(1.06);}
+
+  main{max-width:920px; margin:0 auto; padding:26px 20px 90px;}
+
+  /* section divider like exam booklet */
+  .section-divider{
+    margin:34px 0 18px; display:flex; align-items:center; gap:12px;
+  }
+  .section-divider .tag{
+    background:var(--navy); color:#fff; font-family:"IBM Plex Mono",monospace;
+    font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    padding:6px 12px; border-radius:3px;
+  }
+  .section-divider hr{flex:1; border:none; border-top:2px solid var(--navy); opacity:.15;}
+
+  .passage{
+    background:#fbfbf8; border:1px solid var(--line); border-left:4px solid var(--gold);
+    padding:16px 18px; margin:14px 0 20px; border-radius:4px;
+    font-size:14px; line-height:1.65; color:#33404c; white-space:pre-line;
+  }
+  .passage .p-label{
+    font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:8px; display:block;
+  }
+
+  .q-card{
+    background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:18px 20px 16px; margin-bottom:14px;
+    box-shadow:0 1px 3px rgba(15,42,68,.04);
+    scroll-margin-top:70px;
+  }
+  .q-head{display:flex; align-items:baseline; gap:10px; margin-bottom:10px;}
+  .q-num{
+    font-family:"IBM Plex Mono",monospace; font-weight:700; font-size:14px;
+    color:var(--navy); background:#eef3f8; border:1px solid var(--line);
+    border-radius:50%; width:30px; height:30px; display:flex; align-items:center;
+    justify-content:center; flex:none;
+  }
+  .q-text{font-size:14.5px; line-height:1.55; white-space:pre-line; padding-top:4px;}
+  .q-cite{font-style:italic; color:#333;}
+
+  .opts{margin-top:12px; display:flex; flex-direction:column; gap:7px;}
+  .opt{
+    display:flex; align-items:flex-start; gap:10px; padding:8px 10px;
+    border:1px solid var(--line); border-radius:6px; cursor:pointer;
+    transition:background .12s, border-color .12s;
+  }
+  .opt:hover{background:#f4f7fa;}
+  .opt .bubble{
+    flex:none; width:24px; height:24px; border-radius:50%;
+    border:2px solid #9fb0be; display:flex; align-items:center; justify-content:center;
+    font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:700; color:#5b6b7c;
+    margin-top:1px;
+  }
+  .opt input{display:none;}
+  .opt span.otext{font-size:13.8px; line-height:1.5; padding-top:2px;}
+
+  .opt.selected{border-color:var(--navy-2); background:#eef3f8;}
+  .opt.selected .bubble{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+
+  /* grading states (added after "Corrigir") */
+  .q-card.correct{border-color:var(--ok); background:linear-gradient(#fff, #fff);}
+  .q-card.correct .opt.selected{background:var(--ok-bg); border-color:var(--ok);}
+  .q-card.correct .opt.selected .bubble{background:var(--ok); border-color:var(--ok);}
+  .q-card.wrong .opt.selected{background:var(--bad-bg); border-color:var(--bad);}
+  .q-card.wrong .opt.selected .bubble{background:var(--bad); border-color:var(--bad);}
+  .q-card.wrong .opt.answer{border-color:var(--ok); background:var(--ok-bg);}
+  .q-card.wrong .opt.answer .bubble{background:var(--ok); border-color:var(--ok); color:#fff;}
+  .q-card.anulada{border-color:var(--anul); background:var(--anul-bg);}
+
+  .q-flag{
+    margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:11px;
+    padding:3px 9px; border-radius:12px; font-weight:600; letter-spacing:.03em;
+  }
+  .q-flag.ok{background:var(--ok-bg); color:var(--ok);}
+  .q-flag.bad{background:var(--bad-bg); color:var(--bad);}
+  .q-flag.anul{background:var(--anul-bg); color:var(--anul);}
+
+  /* ===== result panel ===== */
+  #result{
+    display:none; position:sticky; top:56px; z-index:15;
+    max-width:920px; margin:0 auto; background:var(--navy);
+    color:#fff; border-radius:8px; padding:18px 22px; margin-bottom:20px;
+    box-shadow:0 6px 20px rgba(15,42,68,.25);
+  }
+  #result h2{margin:0 0 6px; font-size:17px;}
+  #result .score-big{font-family:"IBM Plex Mono",monospace; font-size:30px; font-weight:700; color:var(--gold);}
+  #result .score-row{display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
+  #result .breakdown{font-size:12.5px; color:#c9d7e5; margin-top:8px; display:flex; gap:16px; flex-wrap:wrap;}
+  #result .breakdown b{color:#fff;}
+  #result .redo{
+    margin-left:auto; background:transparent; border:1px solid #6f8aa3; color:#fff;
+    padding:7px 12px; border-radius:6px; cursor:pointer; font-size:12px;
+  }
+  #result .redo:hover{background:rgba(255,255,255,.08);}
+
+  footer{
+    text-align:center; padding:24px 20px 40px; color:var(--muted);
+    font-size:11.5px; font-family:"IBM Plex Mono",monospace;
+  }
+
+  @media (max-width:560px){
+    .head-title{font-size:18px;}
+    .q-text{font-size:14px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="exam-head">
+  <div class="head-inner">
+    <div class="head-eyebrow">Simulado interativo · não oficial</div>
+    <h1 class="head-title">DATAPREV — Concurso Público Edital nº 01/2024</h1>
+    <p class="head-sub">Analista de Tecnologia da Informação — Desenvolvimento de Software · Prova da tarde · Tipo 4 (Azul)</p>
+    <div class="head-meta">
+      <span>70 QUESTÕES</span>
+      <span>APLICADA EM <b>17/11/2024</b></span>
+      <span>GABARITO: <b>DEFINITIVO</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="tracker-wrap">
+  <div class="tracker">
+    <div class="tracker-count mono" id="trackerCount">0 / 70 respondidas</div>
+    <div class="tracker-bar"><div class="tracker-fill" id="trackerFill"></div></div>
+    <button class="tracker-btn" id="btnCorrigir">Corrigir simulado</button>
+  </div>
+</div>
+
+<main>
+  <div id="result"></div>
+  <div id="quiz"></div>
+</main>
+
+<footer>Gerado a partir do caderno de provas e do gabarito definitivo divulgados pela FGV/DATAPREV — uso pessoal de estudo.</footer>
+
+<script>
+/* ===================== DADOS DA PROVA ===================== */
+// Cada item é uma questão ou um trecho de texto (passage) compartilhado por um grupo de questões.
+const ANSWER_KEY = {
+  1:"E",2:"A",3:"C",4:"D",5:"D",6:"C",7:"A",8:"C",9:"E",10:"D",
+  11:"D",12:"A",13:null,14:"E",15:"B",16:"D",17:"E",18:"C",19:"B",20:"E",
+  21:"B",22:"C",23:"D",24:"A",25:"D",26:"B",27:"B",28:"A",29:"C",30:"C",
+  41:"D",42:"C",43:"B",44:"A",45:"B",46:"A",47:"A",48:"A",49:"E",50:"B",
+  31:"A",32:"B",33:"C",34:"E",35:"D",36:"B",37:"E",38:"C",39:"D",40:"A",
+  51:"C",52:"B",53:"B",54:"B",55:"E",56:"B",57:"D",58:"C",59:"D",60:"D",
+  61:"C",62:"A",63:"C",64:"B",65:"D",66:"C",67:"C",68:"B",69:"B",70:"B"
+};
+const ANULADAS = [13]; // questões anuladas no gabarito oficial (não contam pontos)
+
+const DATA = [
+{type:"section", label:"Língua Portuguesa"},
+
+{type:"q", n:1, q:"Assinale a opção correta em relação à concordância nominal.",
+ opts:["A candidata parece meia confusa.","É proibido a entrada de visitantes nessa área.",
+ "A diretora achou um e outro funcionário cumpridor.","A entrada para o teatro, atualmente, está muito caro.",
+ "As certidões estão anexas ao processo."]},
+
+{type:"q", n:2, q:'Assinale a opção que indica corretamente a noção semântica expressa pelo elemento destacado no trecho: "A moça recostara-se em uma cadeira de balanço no claro de uma janela, de modo que seu gracioso vulto imergia-se na plena luz."',
+ opts:["Consequência.","Causa.","Finalidade.","Tempo.","Proporcionalidade."]},
+
+{type:"q", n:3, q:'"A felicidade é tão oposta à vida, que estando nela, a gente esquece que vive."\nAssinale a opção correta sobre o sentido da frase em destaque.',
+ opts:["É impossível ser feliz e viver.","Viver pressupõe felicidade.","Há uma relação paradoxal entre felicidade e vida.",
+ "É preciso esquecer da felicidade para obtê-la.","Descreve-se o caráter efêmero da felicidade."]},
+
+{type:"q", n:4, q:"Assinale a opção que relaciona de modo incorreto o adjetivo à locução adjetiva destacada.",
+ opts:["Pessoas que não se contentavam com o que tinham - descontentes.","Uma ferida que não se apagava - indelével.",
+ "Havia algo em sua imagem que não se podia distinguir - indistinguível.","Tinha a característica de alguém que não se irrita com facilidade – irascível.",
+ "Água e álcool são elementos que não se misturam - imiscíveis."]},
+
+{type:"q", n:5, q:"Assinale a opção em que o verbo destacado indica estado.",
+ opts:["Ele virou-lhe as costas e tornou lentamente por onde viera.","Piedade ficou à janela.",
+ "Os curiosos permaneciam defronte de sua porta.","Coitada! Devia viver bem aborrecida da sorte.",
+ "Fazes mal em andar por aí com este sol."]},
+
+{type:"q", n:6, q:'Assinale a opção em que a vírgula se justifica pelo mesmo motivo do que em: "se as duas tribos dividirem em paz as batatas do campo, não chegam a nutrir-se suficientemente e morrem de inanição."',
+ opts:["Acrescia que, em verdade, o doente parecia estar melhorando.",
+ "Verdade é, disse ainda Rubião para defender o enfermo, verdade é que o cachorro merece a estima do dono.",
+ "Quando este acudiu, já ele mudara outra vez de ideia.","Espreitara uma deixa, e sai-lhe do testamento a massa toda dos bens.",
+ "No dia seguinte, Maria Benedita declarou à prima que estava pronta a aprender piano e francês."]},
+
+{type:"q", n:7, q:"A questão parte de um trecho da canção “Asa Branca”, de Luiz Gonzaga, em que o eu poético narra, em primeira pessoa, sua impressão diante da seca no sertão, questionando a Deus o motivo do sofrimento, usando fala típica da região nordestina.\n\nPara isso, ele utiliza construções linguísticas próprias, constatadas pelo uso",
+ opts:["de uma norma linguística regional, a fim de caracterizar a cultura e o modo de vida do interior.",
+ 'do termo comparativo, que estabelece uma analogia entre a terra e uma fogueira.',
+ "de modalidade oral, que apresenta poucos recursos comunicativos, se comparada à modalidade escrita.",
+ "do substantivo “judiação”, que reitera a tristeza do poeta nos trechos em destaque.",
+ "de uma norma linguística desprestigiada, que serve para apontar a desigualdade social."]},
+
+{type:"q", n:8, q:"A questão refere-se ao poema “Autopsicografia”, de Fernando Pessoa, no qual o eu lírico afirma que o poeta é um “fingidor”: ele finge de forma tão completa que chega a fingir como dor a dor que realmente sente.\n\nAssinale a opção correta sobre a interpretação dos versos em destaque.",
+ opts:["Existe uma visão negativa do fazer poético, já que o poeta é descrito como “fingidor”.",
+ "O jogo de palavras entre “fingidor” e “fingir dor” contribui para caracterizar o poeta como sujeito insubmisso ao sentimento.",
+ "O fingimento é matéria de poesia, é a ferramenta da criação literária.","O exercício de fazer poesia torna o poeta imune à dor.",
+ "Há uma perspectiva irônica que se sustenta, sobretudo, em fingir a dor que, de fato, sente-se."]},
+
+{type:"q", n:9, q:'"É preciso estar atento e forte."\nSobre a estrutura sintática da frase em destaque, assinale a opção incorreta.',
+ opts:["Existe uma oração subordinada que exerce função de sujeito em relação à oração principal.",
+ "Nota-se uma oração subordinada substantiva, em que a segunda oração exerce função própria de um substantivo em relação à oração principal.",
+ "Observa-se uma oração subordinada reduzida de infinitivo.",
+ "Verifica-se a possibilidade de desenvolver a segunda oração em “que se esteja atento e forte”.",
+ "Há uma oração subordinada que delimita a informação presente na oração principal."]},
+
+{type:"q", n:10, q:"Assinale a opção em que o elemento destacado não funciona como adjunto adnominal.",
+ opts:["Não admira que, fora de si, e andando rápido, desse um encontrão em certo homem que ia devagar.",
+ "Catete adiante, lembrou-se que a casa de Sofia era na Praia do Flamengo.",
+ "Após alguns instantes rápidos, abanou a cabeça voluntariamente.",
+ "Este apertou-lhe a mão satisfeitíssimo; ia ver-se livre de um sócio.",
+ "Mas diga-me uma coisa, essa proposta traz algum motivo oculto?"]},
+
+{type:"q", n:11, q:'O uso excessivo de telas faz mal à saúde da mente e do corpo e os efeitos podem ser ainda mais danosos nas duas primeiras décadas de vida:\n"— Como tudo, o problema está no excesso e na falta de controle adequado", afirma o psicólogo Thiago Viola, do Instituto do Cérebro do Rio Grande do Sul. (bbc.com, adaptado)\n\nSobre o uso do discurso direto, é incorreto afirmar que este procedimento',
+ opts:["cria o efeito de realidade, já que a fala busca reproduzir o momento da enunciação.",
+ "atribui o sentido de verdade, tendo em vista que prevalece o teor de preservação do discurso citado.",
+ "delimita a fronteira entre o discurso do narrador e o discurso citado por meio de aspas, travessão e verbos de elocução.",
+ "demarca a soberania do narrador, pois ele interpreta a fala citada, absorvida no fio de seu discurso.",
+ "precisa transpor as palavras do discurso citado, tal qual foram enunciadas originalmente."]},
+
+{type:"q", n:12, q:"Assinale a opção que apresenta corretamente a regência dos verbos.",
+ opts:["Não faz sentido obedecer a leis absurdas.","Admito que me simpatizei muito com a nova professora de Literatura.",
+ "Nossos vizinhos se mudaram e residem agora à rua das Laranjeiras.","Possuía uma dívida com o açougueiro, paguei-o assim que pude.",
+ "Vovó sempre lembra do aniversário de todos os seus netos."]},
+
+{type:"section", label:"Língua Inglesa"},
+
+{type:"passage", label:"Text — Technology Consultant Fast Track (book description)",
+ text:"Technology Consultant Fast Track: How to Get Your Dream Job in IT Consulting (IT Consulting Career Guide). (English Edition) eBook Kindle only.\n\nJumpstart your IT job search and land your dream job while your peers are still \"freshening up\" their resumes! Proven techniques to land your dream job as a high-paid IT consultant. Answers to IT consulting career questions most people fail to ask; actionable advice and real-life stories from seasoned IT consultants!\n\nAs a fresh graduate looking for your first job, if you just do what almost everybody else is doing, you will land a hellhole job with lousy pay, long hours, nasty coworkers, and exclusively clients from hell. If you are serious and can apply simple instructions, this book can help you become a high-paid IT consultant in your dream job by the end of the month!\n\nIf you already have your first or second job in the field of IT, or even have 20 years of work experience, this book will tell you what a great option a career in IT consulting can be.\n\nContaining lessons from a PhD with 12 years of experience and 15,000 billable hours from Accenture and Coala, this is the book movers and shakers in the IT industry are talking about. Recommended by university professors, last-year students, as well as seasoned consultants.\n\nBy reading this book, you will learn: what your college professor didn't tell you about the consulting business; the pros and cons of a career in technology consulting; what other options you have besides working for one of the global consulting giants such as Accenture, Capgemini, Deloitte, Ernst & Young (EY), KPMG, or PricewaterhouseCoopers (PwC); the must-have characteristics to succeed in IT consulting; how to find your money-making niche in IT consulting; how to get the best results with the least possible effort in your job search; best ways to prepare for the job interview in 30 minutes or less; what questions to ask in the interview.\n\nReader reviews (5 stars each) come from: Samuli Pekkola, Professor PhD in Information Systems Sciences at Tampere University, who says the book realistically describes IT consultancy and should be read before graduation; Saku Sikiö, an Information Systems student at University of Jyväskylä, who found the tips on standing out as a candidate an eye-opener; Teijo Kelander, MSc, Quality Consultant and Agile Coach, who says it is the book he wishes he'd had before graduating; Petteri Laamanen, MSc, CEO & Founder of Coala, who as a recruiter thinks applicants should better understand what IT consulting involves; and Janita Kingelin, MSc, Marketing Manager at SoulCore, who says the book helped her weigh the pros and cons against her own values and goals.\n\n(https://www.amazon.com.br/Technology-Consultant-Fast-Track-Consultingebook/dp/B0918JB48D)"},
+
+{type:"q", n:13, q:"Consider the following affirmatives:\n1. The TEXT can just be found online.\n2. The tips on this text are only for fresh graduates.\n3. It is a printed book.\n4. Professors, last-year students and consultants who are skilled at guiding business recommend the book.\n\nAccording to the TEXT,",
+ opts:["only 2 and 4 are false.","only 1 and 4 are true.","only 1, 3 and 4 are true.","only 1, 2 and 4 are false.","only 3 and 4 are true."]},
+
+{type:"q", n:14, q:'In the excerpt "Recommended by university professors, last-year students, as well as seasoned consultants. Even my mom says you have to read this book, or you have to answer to her!" the pronoun "her" refers to',
+ opts:["consultants.","book.","students.","professors.","mom."]},
+
+{type:"q", n:15, q:"What information is in TEXT?",
+ opts:["Tips on an in-person appraisal to be a successful IT consultant.",
+ "A review on a guide to foster the possibility of being successful in finding your Dream Job in IT Consulting, despite your experience.",
+ "Challenge only beginners to read a guide well written and recommended by professors in the IT scenario.",
+ "The reasons one should buy the guide to be a successful IT consultant abroad.",
+ "It is a well explained guide to enhance people's desire to find a dream internship despite their social status."]},
+
+{type:"q", n:16, q:'"With this book, you can find out why your current job is not satisfying your career aspirations and turn your career around for the better!"\n\nThe discourse marker "and" used in TEXT is similar in meaning to',
+ opts:["hence.","whereas.","unless.","moreover.","meanwhile."]},
+
+{type:"q", n:17, q:"By the end of TEXT six people assessed the guide. One of them said that he should have had the opportunity to study on the guide on the brink of graduating.\n\nChoose the person who said that.",
+ opts:["Saku Sikiö","Petteri Laamanen","Samuli Pekkola","Janita Kingelin","Teijo Kelander"]},
+
+{type:"q", n:18, q:'In the sentence taken from TEXT "The book gives a strong and realistic description of IT consultancy. Thus, every IT student should read the book before they graduate as it will increase their probability of landing a dream job." the underlined linker "Thus" introduces',
+ opts:["a condition.","an example.","an effect.","an order.","a reason."]},
+
+{type:"passage", label:"Text — Research-Article abstract: AppEco",
+ text:"How to be a successful app developer: lessons from the simulation of an app ecosystem\nSoo Ling Lim, Peter J. Bentley\n\nAbstract: App developers are constantly competing against each other to win more downloads for their apps. With hundreds of thousands of apps in these online stores, what strategy should a developer use to be successful? Should they innovate, make many similar apps, optimize their own apps or just copy the apps of others? This paper investigates these questions using AppEco, the first Artificial Life model of mobile application ecosystems. In AppEco, developer agents build and upload apps to the app store; user agents browse the store and download the apps. A distinguishing feature of AppEco is the explicit modelling of apps as artefacts. In this work the authors use AppEco to simulate Apple's iOS app ecosystem and investigate common developer strategies, evaluating them in terms of downloads received, app diversity, and adoption rate.\n(https://dl.acm.org/doi/10.1145/2384697.2384698)"},
+
+{type:"q", n:19, q:"According to TEXT it can be said that",
+ opts:["This essay is concerned not only about apps but also about successful web developers.","The Text is an academic piece of writing.",
+ "Artificial Intelligence has created app store.","App developers are addicted to AppEco.","AppEco is a website known around the world by foreigners."]},
+
+{type:"q", n:20, q:'In the excerpt "In this work we use AppEco to simulate Apple\'s iOS app ecosystem and investigate common developer strategies, evaluating them in terms of downloads received, app diversity, and adoption rate", choose the correct option according to TEXT about the word "rate".',
+ opts:["The word rate means a measure and it's a discourse marker.","The word rate means to quantify and it's an adjective.",
+ "The word rate means to quantify and it's a subject.","The word rate means to charge and it's a verb.","The word rate means a measure and it's a noun."]},
+
+{type:"q", n:21, q:'In the sentences "With hundreds of thousands of apps in these online stores, what strategy should a developer use to be successful? Should they innovate, make many similar apps, optimize their own apps or just copy the apps of others?", the modal "should" expresses the idea of:',
+ opts:["Absence of obligation","Suggestion","Offer","Possibility","Obligation"]},
+
+{type:"q", n:22, q:'The word "browse" in "user agents browse the store and download the apps" is a verb. The same word can also be used as a noun in the sentence:',
+ opts:["I stopped in several bookstores to ___.","I usually ___ the internet for a couple of hours each evening.",
+ "The brochure is well worth a ___.","There are plenty of biographies for him to ___ over.","I always ___ in an up-market antique shop."]},
+
+{type:"passage", label:"Text — Gizmodo, printer review",
+ text:"It's not often we write about printers here on the Giz, but Brother's new MPrint MW-260 gets honorable mention for being the world's thinnest printer. It can print up to 20 pages per minute from any PC, Pocket PC, or Windows Mobile handheld. Best of all, it also prints over Bluetooth (in addition to your standard USB). No word on pricing or availability, but this is a 1-pound printer we wouldn't mind adding to our travel bag. It's worth buying!\nLouis Ramirez (http://www.gizmodo.com/)"},
+
+{type:"q", n:23, q:'The pronoun "it" in "It can print up to 20 pages per minute from any PC, Pocket PC, or Windows Mobile handheld", taken from TEXT, refers to',
+ opts:["Computer.","Pocket PC.","Window Mobile handheld.","MPrint MW-260.","Bluetooth."]},
+
+{type:"q", n:24, q:'In the sentence "No word on pricing or availability, but this is a 1-pound printer we wouldn\'t mind adding to our travel bag", the expression "a 1-pound printer" is referring to',
+ opts:["The weight of the printer.","The price of the printer.","The printer serial number.","The printer stock availability.","The printer sale."]},
+
+{type:"section", label:"Raciocínio Lógico Matemático"},
+
+{type:"q", n:25, q:'A proposição logicamente equivalente à proposição "Se Cesar é fã de futebol então ele assiste a muitos jogos" é',
+ opts:["Cesar é fã de futebol e assiste a muitos jogos.","Cesar gosta de futebol porque assiste a muitos jogos.",
+ "Cesar gosta de assistir jogos por ser fã de futebol.","Se Cesar não assiste a muitos jogos então ele não é fã de futebol.",
+ "Se Cesar não é fã de futebol então ele não assiste a muitos jogos."]},
+
+{type:"q", n:26, q:"Dois sistemas monitoram a variação de temperatura dos servidores em um data center. Um sistema registra variações positivas (aquecimento) e o outro registra variações negativas (resfriamento). Certo dia, a soma dessas variações foi de 1 grau Celsius, indicando que o ambiente se manteve praticamente estável. No entanto, a soma dos quadrados dessas variações foi de 313, o que revela uma diferença significativa entre o maior valor positivo e o menor valor negativo registrados.\n\nA diferença entre esses valores é",
+ opts:["20.","25.","30.","35.","40."]},
+
+{type:"q", n:27, q:"Uma determinada escola adota o sistema de pesos por bimestre para o cálculo da média anual. O primeiro bimestre tem peso 1, o segundo, 2, o terceiro, 3, e o quarto, 4. Assim, para calcular a média anual, um estudante deve efetuar a soma de cada uma de suas notas bimestrais multiplicadas pelos seus respectivos pesos e dividir por 10. Para ser aprovado, um aluno precisa ter média anual, no mínimo, igual a 7,0.\n\nArnaldo tirou notas 4,0; 6,0; 8,0; 8,0 nos 4 bimestres, não necessariamente nessa ordem. Para que Arnaldo seja aprovado, a sua menor nota deve ter sido tirada no",
+ opts:["1º bimestre, necessariamente.","1º ou 2º bimestres, necessariamente.","2º bimestre, necessariamente.","3º bimestre, necessariamente.","3º ou 4º bimestre, necessariamente."]},
+
+{type:"q", n:28, q:"O preço de venda de certo item de consumo sofreu dois aumentos mensais consecutivos, sendo o primeiro de 30% e o segundo de 10%.\n\nSobre a taxa média de aumento mensal nesse período, é correto afirmar que",
+ opts:["é maior que 19% e menor que 20%.","é igual a 20%.","é maior que 20% e menor que 21%.","é igual a 21,5%.","é igual a 43%."]},
+
+{type:"q", n:29, q:"Arnaldo e Bernaldo associaram-se em um determinado negócio. Arnaldo entrou com R$ 12.000,00 e Bernaldo com R$ 13.000,00.\n\nSe perderem R$ 50.000,00, caberá a Arnaldo o prejuízo de",
+ opts:["R$ 18.000,00","R$ 20.000,00","R$ 24.000,00","R$ 26.000,00","R$ 28.000,00"]},
+
+{type:"q", n:30, q:"Numa certa região há alguns vilarejos de maneira que cada dupla de vilarejos possui uma única estrada que os conecta. Considere que nessa região há inicialmente x vilarejos e que 2 novos vilarejos estejam se desenvolvendo. Por essa razão, 17 novas estradas estão sendo construídas.\n\nNessas condições, o número x vale",
+ opts:["6.","7.","8.","9.","10."]},
+
+{type:"section", label:"Atualidades"},
+
+{type:"q", n:31, q:"A adoção de tecnologias digitais muitas vezes é vista como resposta para dilemas ambientais. O avanço da internet, por exemplo, permitiu a diminuição do uso de papel, que foi substituído por bytes. Entretanto, os data centers ao redor do mundo consomem aproximadamente 2% de toda eletricidade do planeta, emitindo, por exemplo, quantidades similares de carbono, comparadas às da indústria aérea.\n\nSobre os aspectos apresentados no texto, julgue os itens a seguir:\n( ) As tecnologias digitais não são apenas fonte de soluções para problemas ligados ao meio ambiente, mas também consistem em fontes de impactos negativos.\n( ) O texto defende que todos os avanços tecnológicos representam invariavelmente benefícios para o meio ambiente.\n( ) Os data centers representam cerca de metade do consumo de energia dos ecossistemas digitais, termo cunhado para definir a relação entre infraestrutura digital, ferramentas e seres humanos.\n\nAs afirmativas são, respectivamente,",
+ opts:["V – F – V.","F – V – V.","V – V – F.","F – F – V.","V – V – V."]},
+
+{type:"q", n:32, q:"Na reunião de cúpula do G2 que ocorre no Brasil, país que exerce a presidência rotativa até o fim de novembro, o tema principal dos debates é a construção de um Mundo Justo e um Planeta Sustentável. O governo brasileiro deseja colocar o combate às desigualdades no centro das discussões entre os países membros.\n\nSobre o Grupo apresentado no texto, julgue as afirmativas:\nI. Consiste num dos maiores blocos econômicos do planeta, sendo seu principal objetivo o livre comércio, sendo superado apenas pela União Europeia.\nII. Representa um fórum internacional de cooperação econômica, que possibilita entre outras coisas, debates sobre temas financeiros, fome, meio ambiente e desigualdades.\nIII. Congrega um bloco supranacional com objetivo de alinhar políticas macroeconômicas, éticas e militares, perante a comunidade internacional.\n\nEstá correto o que se afirma em",
+ opts:["I, apenas.","II, apenas.","I e II, apenas.","I e III, apenas.","I, II e III."]},
+
+{type:"q", n:33, q:"A Secretaria Nacional do Consumidor notificou uma grande rede de Farmácias para prestar esclarecimentos a respeito de práticas de tratamento indevido de dados pessoais de seus consumidores. O fato ocorreu por denúncia publicada em um grande portal de comunicação, que expôs a coleta inadequada de informações e sua comercialização.\n\nSobre a denúncia, os dados podem ter o seguinte destino:\nI. Realização de publicidade direcionada a determinados perfis de consumidores, considerando a faixa etária, o sexo e perfis de saúde.\nII. Execução de publicidade para empresas do grupo econômico e para terceiros, gerando lucro indevido sem autorização ou conhecimento dos clientes.\nIII. Pesquisas da indústria farmacêutica para produção de remédios mais baratos, democratizando o acesso a tratamentos de saúde através do programa Farmácia Popular.\n\nEstá correto o que se afirma em",
+ opts:["I, apenas.","III, apenas.","I e II, apenas.","I e III, apenas.","I, II e III."]},
+
+{type:"q", n:34, q:"O município do Rio de Janeiro vai aplicar o conceito de cidade-esponja para diminuir os efeitos das enchentes. Esse modelo é usado em várias cidades do mundo para evitar tragédias ambientais, constituindo o ponto central de uma lei municipal, sancionada parcialmente em julho de 2024.\n\nA nova legislação adotará mecanismos sustentáveis com intuito de:\n( ) Reduzir a sobrecarga dos sistemas tradicionais de drenagem possibilitando a aproximação de autossuficiência hídrica.\n( ) Direcionar as águas pluviais que causam transtornos, para o reabastecimento de redes subterrâneas.\n( ) Diminuir a presença da infraestrutura cinza na canalização de rios, com a construção de jardins de chuva, melhorando a impermeabilização de grandes áreas.\n\nAs afirmativas são, respectivamente,",
+ opts:["V – F – V.","F – V – V.","V – V – V.","F – F – V.","V – V – F."]},
+
+{type:"q", n:35, q:"A Constituição Federal é o documento jurídico-político que limita o poder estatal e o regulamenta. O art. 225 da Carta Magna confere a todos o direito ao meio ambiente equilibrado, impondo ao Poder Público e à coletividade preservá-lo, estabelecendo uma série de diretrizes aptas a assegurar a disposição.\n\nSobre o tema abordado no texto, julgue os itens a seguir:\nI. É flagrante violação da Constituição, com a distribuição injusta da poluição, submetendo de forma desigual, em razão da raça, determinadas populações a precárias condições de vida.\nII. Um projeto de desenvolvimento sustentável deve ser baseado em inovações tecnológicas, mantendo a lógica de consumo do atual modelo econômico, proporcionando justiça social para todos.\nIII. O conceito de racismo ambiental está ligado aos danos ambientais e sua imposição recorrente em comunidades habitadas principalmente por populações negras e pobres.\n\nEstá correto o que se afirma em",
+ opts:["I, apenas.","III, apenas.","II e III, apenas.","I e III, apenas.","I, II e III."]},
+
+{type:"section", label:"Legislação de Segurança da Informação e Proteção de Dados"},
+
+{type:"q", n:36, q:"A Lei nº 12.965, de 23 de abril de 2014, estabelece princípios, garantias, direitos e deveres para o uso da Internet no Brasil. Ao tratar da proteção aos registros, aos dados pessoais e às comunicações privadas, tal diploma legal positiva sanções específicas para o descumprimento do que prescreve.\n\nA respeito disso, é correto afirmar que",
+ opts:["as sanções só podem ser aplicadas isoladamente, exceto quando o caso reclamar a mais grave que, então, poderá ser cumulada com outras.",
+ "a previsão de advertência contempla duas faces: uma repressiva e outra corretiva, na medida em que se indica prazo para adoção de medidas de regularização.",
+ "a censura deve ser imposta à pessoa natural, proprietária do provedor, quando este burlar a proibição de coleta de dados pessoais anteriormente aplicada.",
+ "na previsão de multa, o quanto é fixado em 10% (dez por cento) do faturamento do grupo econômico no Brasil, extraído da média dos últimos três exercícios, excluídos os tributos.",
+ "a Lei nº 12.965, de 23 de abril de 2014, possui um vácuo legislativo com relação a empresas estrangeiras, porque não traz regramento sancionatório para suas condutas infringentes."]},
+
+{type:"q", n:37, q:"As sanções administrativas estão positivadas na Lei nº 13.709, de 14 de agosto de 2018 (Lei Geral de Proteção de Dados Pessoais - LGPD), em capítulo intitulado de fiscalização.\n\nCom relação ao quadro legal sancionatório mencionado, é correto afirmar que",
+ opts:["é possível a aplicação de sanções sem a formalização de processo administrativo correspondente, em caso no qual se constate que o agente de tratamento de dados é violador contumaz da citada lei.",
+ "a lei contempla expressamente diversos parâmetros e critérios a serem considerados na aplicação da sanção, como, por exemplo, a gravidade da infração, a boa fé e o fato de o infrator ter nacionalidade estrangeira.",
+ "eventual aplicação da sanção de multa simples a órgão público deverá considerar a arrecadação tributária do ente federativo a que pertença e o orçamento afetado para o desenvolvimento de suas atividades.",
+ "o produto da arrecadação das multas aplicadas pela Autoridade Nacional de Proteção de Dados, inscritas ou não em dívida ativa, será destinado diretamente às pessoas naturais cujo direito à proteção de dados foi violado.",
+ "em caso de vazamento individual, a lei contempla a possibilidade de conciliação direta entre controlador e titular, estando aquele, na hipótese de inexistência de acordo, sujeito à aplicação das penalidades previstas no capítulo mencionado."]},
+
+{type:"q", n:38, q:"A Lei nº 13.709, de 14 de agosto de 2018, trouxe ao ordenamento jurídico duas figuras jurídicas importantes no sistema de proteção de dados pessoais.\n\nSobre o desenho legal da Autoridade Nacional de Proteção de Dados e o Conselho Nacional de Proteção de Dados Pessoais e da Privacidade, é correto afirmar que",
+ opts:["atualmente, o Conselho Nacional de Proteção de Dados Pessoais e da Privacidade possui natureza de empresa pública federal e a Autoridade Nacional de Proteção de Dados é órgão da administração pública federal.",
+ "o Conselho Diretor é composto de representantes, titulares e suplentes, da Câmara dos Deputados, do Comitê Gestor da Internet do Brasil, do Senado Federal, do Conselho Nacional de Justiça e do Conselho Nacional do Ministério Público.",
+ "o Conselho Nacional de Proteção de Dados Pessoais e da Privacidade possui atribuição de sugerir ações a serem realizadas pela Autoridade Nacional de Proteção de Dados e disseminar o conhecimento sobre a proteção de dados pessoais e da privacidade à população.",
+ "os membros do Conselho Nacional de Proteção de Dados Pessoais e da Privacidade somente perderão seus cargos em virtude de renúncia, condenação judicial transitada em julgado ou pena de demissão decorrente de processo administrativo disciplinar.",
+ "a Autoridade Nacional de Proteção de Dados é uma das integrantes do Conselho Nacional de Proteção de Dados Pessoais e da Privacidade, figurando como conselheira presidente, na hipótese de nomeação pelo Presidente da República."]},
+
+{type:"q", n:39, q:"A Lei nº 12.527, de 18 de novembro de 2011, dispõe sobre as restrições de acesso à informação. Nesses termos, a lei traz diversos temas que permeiam a classificação da informação.\n\nSobre esse assunto, é correto afirmar que",
+ opts:["as informações podem ser classificadas como ultrassigilosas, sigilosas ou reservadas, sendo certo que a decisão respectiva é discricionária, porquanto a lei não prevê balizas.",
+ "a decisão de classificação de uma informação é pública e de acesso a qualquer interessado, independentemente de demonstração de interesse, embora classificada a informação.",
+ "findo o prazo de classificação ou ocorrido o evento constituidor do termo final, para que o acesso se torne público são necessários procedimento próprio e decisão específica.",
+ "a informação que verse sobre conduta que implique violação dos direitos humanos praticada por agentes públicos ou a mando de autoridades públicas não pode ser objeto de restrição de acesso.",
+ "a lei permite a desclassificação, mas não a redução de prazo de informação classificada, devendo a reavaliação ser feita pela autoridade classificadora ou outra superior, mediante provocação ou de ofício."]},
+
+{type:"q", n:40, q:"Um hacker, por ter conseguido subtrair previamente a senha de acesso, invadiu o tablet do vice-Presidente da Câmara dos Deputados e, sem este saber, adulterou informações importantes relativas ao funcionamento da Casa Parlamentar, trazendo grande prejuízo político. Identificada a pessoa, o aludido congressista ajuizou queixa-crime. Ao final do processo penal, o hacker foi condenado com aumento de pena de um terço, por conta do sujeito passivo do delito.\n\nQuanto à situação descrita, é correto afirmar que",
+ opts:["a deflagração da ação penal está incorreta, porquanto deveria ter sido iniciada pelo Ministério Público.",
+ "na fixação da pena, deveria ter havido um aumento de metade da pena, já que da invasão resultou prejuízo político.",
+ "o crime de invasão de dispositivo informático possui como elementar a exigência de o tablet estar conectado à rede de computadores.",
+ "o aumento da pena deveria ter sido de dois terços da pena, por conta do ilícito penal ter sido praticado contra o vice-Presidente da Câmara dos Deputados.",
+ "para configuração do delito trazido pelo art. 2º, da Lei nº 12.737, de 30 de novembro de 2012 (art. 154-A, do Código Penal), é preciso a efetiva adulteração das informações."]},
+
+{type:"section", label:"Conhecimentos Específicos"},
+
+{type:"q", n:41, q:"Em relação ao Design e arquitetura de Software, assinale a opção correta.",
+ opts:["O Design de Software é o processo de codificação de funcionalidades seguindo diretamente os requisitos do usuário, sem envolver abstrações ou estruturas maiores.",
+ "No Design de Software de baixo nível, o foco está na criação da estrutura geral do sistema, incluindo a definição de módulos e sua interação.",
+ "O Design de Software de alto nível trata de decisões relacionadas à implementação de funções e métodos específicos dentro dos componentes de um sistema.",
+ "A principal diferença entre Design e Arquitetura de Software é que a Arquitetura foca em decisões amplas e estruturais, enquanto o Design foca em decisões detalhadas e específicas.",
+ "A Arquitetura de Software é um conceito aplicado apenas em projetos de grande escala, sendo irrelevante para sistemas menores e simples."]},
+
+{type:"q", n:42, q:"Em um sistema de blockchain tradicional, cada bloco armazena informações importantes para garantir a integridade e a validação das transações. Considerando a estrutura de blockchains públicas como Bitcoin e Ethereum, o elemento que não é armazenado diretamente em um bloco",
+ opts:["é o Hash do bloco anterior.","são as Assinaturas digitais das transações.","é o Registro de saldo das carteiras participantes.",
+ "é o Timestamp (carimbo de tempo).","são os Dados das transações."]},
+
+{type:"q", n:43, q:"Durante o processo de engenharia de requisitos em um projeto de desenvolvimento de software para um sistema bancário, o analista de requisitos identificou que era necessário que a função de saldo de conta passasse a ser realizada em tempo real. Para isso, ele utilizou uma entrevista com o gerente do projeto e uma sessão de brainstorming com a equipe de desenvolvimento.\n\nNesse contexto, é correto afirmar que",
+ opts:["o requisito identificado é funcional, pois descreve uma funcionalidade específica do sistema que o usuário deve ser capaz de executar.",
+ "o requisito identificado é não funcional, pois está relacionado ao desempenho do sistema ao apresentar informações em tempo real.",
+ "a entrevista com o gerente do projeto é um exemplo de técnica de prototipação, uma vez que visa a construção de um modelo para validar os requisitos.",
+ "a sessão de brainstorming com a equipe de desenvolvimento é uma técnica inadequada para elicitação de requisitos, pois deve-se usar apenas entrevistas formais com os usuários finais.",
+ "o processo de engenharia de requisitos geralmente ocorre após a fase de implementação do software, pois é necessário ter o software em funcionamento para capturar as necessidades dos usuários."]},
+
+{type:"q", n:44, q:"Uma empresa de comércio eletrônico decidiu integrar seus sistemas de pagamento usando uma arquitetura orientada a serviços e web services como a tecnologia de integração. A ação correta na implementação dessa solução para garantir baixo acoplamento e alta interoperabilidade entre os sistemas seria",
+ opts:["usar RESTful Web Services, que permitem a comunicação entre os sistemas de forma leve e independente de plataforma, promovendo maior flexibilidade e baixo acoplamento entre os serviços.",
+ "implementar serviços SOAP sem definição de contratos formais para aumentar a flexibilidade da comunicação entre o sistema de pagamento e os provedores.",
+ "utilizar interoperabilidade de rede entre os serviços de pagamento e os provedores, pois isso assegura baixo acoplamento e que as mudanças em um dos serviços se reflitam diretamente no outro, evitando inconsistências.",
+ "definir um modelo de arquitetura monolítica com todos os provedores de pagamento integrados diretamente ao sistema, eliminando a necessidade de comunicação via Web Services.",
+ "empregar Web Services com RPC (Remote Procedure Call) e WSDL para garantir que a chamada dos métodos seja feita diretamente entre o sistema de pagamento e os provedores, simplificando a integração."]},
+
+{type:"q", n:45, q:"No contexto da arquitetura de aplicações para ambientes web, é fundamental compreender a função e a distinção entre os diversos tipos de servidores utilizados, como o servidor de aplicações e o servidor web.\n\nAssinale a opção que apresenta corretamente as características dos servidores na arquitetura web.",
+ opts:["O servidor de aplicações é responsável exclusivamente pelo envio de páginas estáticas (HTML, CSS, JavaScript), enquanto o servidor web processa lógica de negócios e acessa bancos de dados.",
+ "O servidor web tem como principal função processar requisições HTTP e enviar páginas estáticas ou dinâmicas ao cliente, enquanto o servidor de aplicações fornece uma camada intermediária para execução de lógica de negócios e integração com bancos de dados.",
+ "O servidor de aplicações é responsável por gerenciar o tráfego HTTP, enquanto o servidor web faz o papel de intermediar requisições a sistemas legados e bancos de dados.",
+ "O servidor web e o servidor de aplicações são essencialmente o mesmo, pois ambos servem conteúdos dinâmicos e processam a lógica de negócios da aplicação.",
+ "O servidor de aplicações apenas faz o balanceamento de carga entre diferentes servidores web, sem processar requisições de lógica de negócios ou conectar-se a bancos de dados."]},
+
+{type:"q", n:46, q:"Em projetos de desenvolvimento de software, a escolha da técnica de mensuração de tamanho e esforço é essencial para a gestão eficiente e o planejamento adequado das atividades.\n\nNesse contexto, é correto afirmar que",
+ opts:["o Ponto de Função oferece uma mensuração objetiva e independente do time de desenvolvimento.",
+ "os Story Points permitem uma melhor padronização de estimativas entre diferentes projetos e times.",
+ "o Ponto de Função é mais flexível, já que leva em conta o contexto subjetivo do time ao estimar o esforço.",
+ "os Story Points são mais adequados para contratos formais de desenvolvimento, como projetos com escopo fechado e orçamentos rígidos.",
+ "o Ponto de Função permite uma mensuração rápida, já que a estimativa é feita com base no esforço percebido pelo time."]},
+
+{type:"q", n:47, q:"Em um projeto de alta complexidade, sujeito a mudanças frequentes nos requisitos e com a necessidade de entregas rápidas em ciclos incrementais, a metodologia ágil mais adequada para priorizar o valor ao cliente por meio de feedback contínuo e promover a colaboração da equipe é a",
+ opts:["Scrum, por organizar o trabalho em sprints fixas, com foco em entregas incrementais de software e adaptações baseadas em revisões periódicas.",
+ "Kanban, por utilizar um fluxo contínuo de trabalho, permitindo a entrega de funcionalidades conforme são concluídas, sem ciclos fechados de tempo.",
+ "XP (Extreme Programming), por enfatizar práticas como programação em par, testes automatizados e integração contínua, visando adaptação rápida a mudanças.",
+ "Waterfall (Cascata), por ser uma metodologia linear e estruturada, permitindo controle e planejamento durante as fases do projeto.",
+ "Lean, por eliminar desperdícios e otimizar o uso de recursos em projetos complexos, buscando entregas mais eficientes."]},
+
+{type:"q", n:48, q:"No desenvolvimento de software, os frameworks Spring, Spring Cloud, Spring Boot, Hibernate e JUnit desempenham papéis importantes na construção de aplicações modernas. Assinale a opção correta em relação às características e finalidades desses frameworks.",
+ opts:["O Spring Boot é responsável por fornecer uma solução para desenvolvimento de microsserviços escaláveis, enquanto o Spring Cloud facilita a configuração e o gerenciamento de sistemas distribuídos.",
+ "O Hibernate é um framework de teste para aplicações Java, amplamente utilizado em conjunto com o JUnit para realizar testes de unidade.",
+ "O Spring é um framework voltado exclusivamente para o desenvolvimento de aplicações monolíticas, não oferecendo suporte para arquiteturas baseadas em microsserviços.",
+ "O JUnit é um framework de persistência utilizado para o mapeamento objeto-relacional (ORM), permitindo interações eficientes com bancos de dados.",
+ "O Spring Boot elimina a necessidade de configuração manual de dependências e servidores de aplicação, mas exige o uso de servidores como Tomcat e JBoss em modo standalone."]},
+
+{type:"q", n:49, q:"Uma empresa multinacional está implantando diferentes tipos de redes para melhorar a comunicação e o compartilhamento de informações entre seus funcionários, parceiros e clientes.\n\nCom base nos conceitos de Internet, extranet, intranet e portal, assinale a opção que descreve corretamente o uso dessas redes em um ambiente corporativo.",
+ opts:["A intranet é uma rede pública global que conecta milhões de computadores ao redor do mundo, permitindo a comunicação e o compartilhamento de informações sem restrições.",
+ "A extranet permite que organizações compartilhem informações internamente, sendo acessível apenas por funcionários dentro da rede corporativa.",
+ "O portal corporativo interno é uma página da web acessada publicamente, centralizando informações e serviços para usuários externos, como clientes e fornecedores.",
+ "A Internet é uma rede restrita, acessível apenas a usuários autorizados, projetada para compartilhar informações dentro de uma organização.",
+ "A extranet é uma rede que utiliza tecnologias da Internet para permitir o acesso controlado a informações e serviços de uma organização, tanto para usuários internos quanto para parceiros externos autorizados."]},
+
+{type:"q", n:50, q:"Considerando as definições e características de SPA (Single Page Application) e PWA (Progressive Web Application), assinale a opção correta sobre suas principais diferenças e aplicações.",
+ opts:["Ambas SPA e PWA dependem exclusivamente de frameworks JavaScript para funcionar, sendo que sem eles essas tecnologias não podem ser implementadas.",
+ "Uma SPA carrega todas as interações do usuário em uma única página sem a necessidade de recarregar a página, enquanto uma PWA é projetada para funcionar como um site com funcionalidades nativas.",
+ "O foco principal de uma PWA é fornecer uma experiência de página única similar a uma SPA, com o objetivo de evitar recarregamentos completos de página.",
+ "SPAs requerem Service Workers para fornecer funcionalidades como cache e notificações, característica fundamental para seu funcionamento offline.",
+ "Uma SPA depende exclusivamente de um navegador para ser executada, enquanto uma PWA pode ser instalada diretamente no sistema operacional do dispositivo como um aplicativo nativo."]},
+
+{type:"q", n:51, q:"Em um projeto de software utilizando orientação a objetos, foi implementado um código em Java em que a classe Cachorro herda de Animal e sobrescreve o método emitirSom().\n\nCom base no princípio de Substituição de Liskov (L), que faz parte dos princípios SOLID, em relação à implementação do método emitirSom, assinale a opção correta.",
+ opts:["A classe Cachorro não pode sobrescrever o método emitirSom, pois isso viola o princípio da Substituição de Liskov.",
+ "O princípio da Substituição de Liskov é violado porque a classe Cachorro altera o comportamento do método emitirSom herdado de Animal.",
+ "O código está de acordo com o princípio da Substituição de Liskov, já que a classe Cachorro pode ser usada no lugar da classe Animal sem comprometer a corretude do programa.",
+ "O princípio da Substituição de Liskov exige que o método emitirSom de Cachorro seja exatamente igual ao de Animal.",
+ "A implementação fere o princípio da Substituição de Liskov porque o método sobrescrito deve lançar uma exceção quando chamado."]},
+
+{type:"q", n:52, q:"No desenvolvimento de aplicativos móveis para Android e iOS, uma das abordagens mais comuns é o uso de frameworks que permitem o desenvolvimento multiplataforma, reduzindo o esforço de criação de código para cada sistema operacional. O framework popular para o desenvolvimento multiplataforma e que utiliza a linguagem Dart é chamado de",
+ opts:["Xamarin.","Flutter.","React Native.","Ionic.","SwiftUI."]},
+
+{type:"q", n:53, q:"A Inteligência Artificial (IA) é uma área da ciência da computação que visa desenvolver sistemas capazes de realizar tarefas que normalmente exigiriam inteligência humana.\n\nO conceito que está mais diretamente relacionado ao desenvolvimento de sistemas que aprendem com os dados e melhoram seu desempenho ao longo do tempo é o de",
+ opts:["Algoritmo Genético.","Redes Neurais Artificiais.","Lógica Booleana.","Busca Heurística.","Programação Linear."]},
+
+{type:"q", n:54, q:"Em um ambiente corporativo, uma empresa de e-commerce precisa garantir a segurança das transações realizadas por seus clientes através de seu site. Para isso, o site utiliza o protocolo HTTPS, que combina o protocolo HTTP com uma camada adicional de segurança.\n\nAssinale a opção que apresenta a diferença entre os protocolos SSL e TLS no contexto de sua aplicação em comunicações seguras via HTTPS.",
+ opts:["O SSL é mais seguro que o TLS, pois utiliza um algoritmo de criptografia mais avançado.",
+ "O TLS substitui o SSL, corrigindo vulnerabilidades encontradas nas versões anteriores do SSL e implementando melhorias de segurança.",
+ "O TLS e o SSL são intercambiáveis, pois ambos oferecem o mesmo nível de segurança, com a única diferença sendo a compatibilidade de alguns navegadores.",
+ "O HTTPS só funciona com o protocolo SSL, pois foi o primeiro protocolo desenvolvido para essa finalidade.",
+ "O SSL e o TLS são usados conjuntamente para garantir um nível de segurança adicional em transações bancárias, sendo o SSL utilizado para a autenticação e o TLS para a criptografia dos dados."]},
+
+{type:"q", n:55, q:"Em relação às arquiteturas hexagonal e de microsserviços, considere as seguintes afirmações:\nI. A arquitetura hexagonal, também chamada de Arquitetura de Portas e Adaptadores, visa separar a lógica de negócios das interfaces externas, permitindo uma fácil troca de implementações.\nII. Microsserviços são pequenos serviços que compartilham o mesmo banco de dados, promovendo maior acoplamento entre os módulos da aplicação para garantir a consistência dos dados.\nIII. A arquitetura monolítica pode ser distribuída, mas requer que todos os módulos sejam implantados como um conjunto, ao contrário dos microsserviços, que permitem a implantação independente de cada módulo.\n\nEstá correto o que se afirma em",
+ opts:["I, apenas.","II, apenas.","III, apenas.","I e II, apenas.","I e III, apenas."]},
+
+{type:"q", n:56, q:"No contexto de DevOps, o conceito que descreve única e corretamente a prática de fornecer rapidamente uma nova versão de software ao ambiente de produção com o mínimo de interrupções para os usuários é chamado",
+ opts:["Integração Contínua (CI).","Entrega Contínua (CD).","Gerenciamento de Configuração.","Monitoramento Contínuo.","Controle de Versão."]},
+
+{type:"q", n:57, q:"Em relação aos diferentes tipos de testes de software, considere as afirmativas abaixo:\nI. Os testes unitários focam em verificar o comportamento de unidades isoladas de código, como funções ou métodos, garantindo que funcionem conforme o esperado.\nII. Os testes de integração buscam verificar a interação entre diferentes módulos ou componentes do sistema, visando garantir que funcionem corretamente quando combinados.\nIII. O Test-Driven Development (TDD) segue a prática de escrever os testes antes do código funcional, incentivando a criação de código mais limpo e eficiente.\nIV. Os testes de usabilidade avaliam a experiência do usuário ao interagir com o software, verificando se a interface é intuitiva e eficiente.\n\nEstá correto o que se afirma em",
+ opts:["I, II e IV, apenas.","I, III e IV, apenas.","II, III e IV, apenas.","I, II, III e IV.","I e III, apenas."]},
+
+{type:"q", n:58, q:"Sobre as tecnologias XML, XSLT e JSON, assinale a opção correta.",
+ opts:["O XML é mais eficiente que o JSON em termos de legibilidade e compactação de dados, sendo amplamente utilizado em aplicações web modernas devido à sua simplicidade.",
+ "O XSLT é uma linguagem utilizada para transformar documentos JSON em outro formato, como HTML ou XML.",
+ "O JSON é amplamente utilizado em APIs devido à sua estrutura simples e leve, que facilita o transporte de dados entre cliente e servidor.",
+ "Tanto XML quanto JSON têm suporte nativo para transformação de dados utilizando XSLT, o que facilita sua manipulação em diferentes formatos.",
+ "O XML e o JSON são formatos estritamente equivalentes em termos de expressividade e uso no armazenamento e transporte de dados em diferentes plataformas."]},
+
+{type:"q", n:59, q:"Os Sistemas de Suporte à Decisão (SSDs) contribuem para gestores na tomada de decisões, utilizando dados, análises e algoritmos sofisticados. Eles auxiliam a enfrentar diferentes tipos de problemas, desde os muito bem definidos até os que exigem uma certa intuição e julgamento humano.\n\nAssinale a opção que representa corretamente a capacidade dos SSDs de lidar com diferentes tipos de problemas e decisões:",
+ opts:["Os SSDs são adequados apenas para problemas estruturados, com procedimentos claramente definidos e automatizáveis.",
+ "Os SSDs são ideais para problemas não estruturados, em que a intuição e o julgamento humano são fundamentais.",
+ "Os SSDs são mais eficazes em problemas semiestruturados, combinando elementos estruturados e não estruturados.",
+ "Os SSDs podem ser aplicados a problemas estruturados, semiestruturados e não estruturados, oferecendo flexibilidade para apoiar decisões em diversos contextos.",
+ "Os SSDs são limitados a problemas específicos de uma única área funcional e não se aplicam a outros setores empresariais."]},
+
+{type:"q", n:60, q:"Em arquiteturas modernas de Data Warehousing, o processo de ETL é fundamental para preparar os dados de forma eficiente para a tomada de decisões estratégicas. Ele é como uma ponte entre os sistemas e o Data Warehouse.\n\nNesse contexto, o principal objetivo do processo de ETL em uma solução de Data Warehousing é",
+ opts:["criar visualizações e dashboards interativos para serem analisados em tempo real.",
+ "realizar análises estatísticas complexas nos dados, aplicando técnicas de modelagem preditiva para descobrir insights ocultos.",
+ "desenvolver e treinar modelos de machine learning, facilitando a previsão de tendências.",
+ "extrair dados de diversas fontes, transformá-los em um formato padronizado e consistente e carregá-los no Data Warehouse.",
+ "gerenciar o acesso e a segurança dos dados armazenados no Data Warehouse, garantindo assim que as informações estejam protegidas contra acessos não autorizados."]},
+
+{type:"q", n:61, q:"Na hora de colocar um projeto de BI em prática, mapear as fontes de dados é primordial. É necessário garantir que as informações que vamos usar sejam úteis, relevantes e de alta qualidade. Nessa fase, seguir as boas práticas é fundamental para que os dados se encaixem nas necessidades do negócio e nos objetivos do projeto. Mas cuidado! Algumas abordagens podem acabar prejudicando tudo se não forem bem executadas.\n\nAssinale a opção que descreve uma prática não recomendada no mapeamento de fontes de dados para um projeto de BI.",
+ opts:["Conduzir entrevistas abrangentes com usuários e stakeholders, utilizando técnicas de elicitação para extrair requisitos detalhados e garantir que todas as necessidades sejam consideradas.",
+ "Analisar documentos e sistemas existentes para identificar potenciais fontes de dados, assegurando que todo o repositório de informações relevantes seja considerado.",
+ "Coletar dados de todas as fontes disponíveis, sem discriminação, incluindo aqueles que apresentam inconsistências, incertezas ou baixa relevância, a fim de maximizar a quantidade de dados no sistema.",
+ "Avaliar a qualidade dos dados e sua adequação aos objetivos do projeto, garantindo que apenas informações precisas e confiáveis sejam utilizadas para gerar insights de valor.",
+ "Manter uma documentação detalhada das fontes de dados, incluindo suas características, formatos e relacionamentos, para garantir uma governança de dados eficaz e facilitar auditorias futuras."]},
+
+{type:"q", n:62, q:"A OWASP Top 10 é uma lista amplamente reconhecida das vulnerabilidades mais críticas em aplicações web, criada pela Open Web Application Security Project (OWASP).\n\nEm sua versão OWASP Top 10:2021, identificamos como uma categoria de vulnerabilidade",
+ opts:["a falsificação de solicitação do lado do servidor.","a proteção da cadeia de suprimentos de software.","a proteção do ambiente de engenharia.",
+ "o treinamento operacional.","o uso de recursos de linguagens e frameworks."]},
+
+{type:"q", n:63, q:"A arquitetura de segurança X.800 para o modelo OSI define mecanismos de segurança próprios, que podem ser incorporados a uma camada de protocolo específica com o objetivo de oferecer serviços de segurança OSI, ou mecanismos de segurança disseminados, que não são específicos de uma camada ou serviço.\n\nAssinale a opção que indica um mecanismo de segurança específico.",
+ opts:["Detecção de evento.","Funcionalidade confiável.","Preenchimento de tráfego.","Rótulo de segurança.","Trilha de auditoria de segurança."]},
+
+{type:"q", n:64, q:"As políticas de controle de acesso em sistemas computacionais são fundamentais para garantir a segurança e a integridade dos dados, regulando quem pode acessar, modificar ou interagir com recursos específicos.\n\nA política de controle de acesso cujo procedimento baseia-se na comparação de rótulos de segurança com autorizações que indicam quais entidades do sistema têm direito a acessar determinados recursos é a de controle de acesso",
+ opts:["discricionário.","mandatório.","por entrada confiável.","por papéis.","por privilégio mínimo."]},
+
+{type:"q", n:65, q:"Sobre as técnicas de integração e ingestão de dados ETL (Extract, Transform, Load) e ELT (Extract, Load, Transform), assinale a opção incorreta.",
+ opts:["Em ETL, os dados são transformados antes de serem carregados no sistema de destino.",
+ "ETL é mais adequado para sistemas de data warehouse tradicionais, onde a transformação de dados ocorre antes do carregamento.",
+ "ELT aproveita a capacidade de processamento do sistema de destino, transformando os dados após o carregamento.",
+ "ELT é mais eficiente em cenários onde o volume de dados é pequeno e o processamento pode ser feito fora do sistema de destino.",
+ "ETL pode ser mais lento em comparação ao ELT quando o sistema de destino tem alta capacidade de processamento."]},
+
+{type:"q", n:66, q:"Sobre bancos de dados NoSQL, assinale a opção correta.",
+ opts:["Bancos de dados NoSQL seguem estritamente as propriedades ACID.","Os bancos de dados NoSQL utilizam sempre o modelo relacional de dados.",
+ "Bancos de dados NoSQL são adequados para sistemas que exigem alta disponibilidade e escalabilidade horizontal.",
+ "Em um banco de dados NoSQL, os dados são sempre armazenados em forma de grafos.","Bancos de dados NoSQL são melhores para sistemas como ERPs e CRMs."]},
+
+{type:"q", n:67, q:"Sobre as diferenças entre abordagens relacionais e multidimensionais em bancos de dados, assinale a opção correta.",
+ opts:["A abordagem multidimensional é mais eficiente para transações online (OLTP) do que a abordagem relacional.",
+ "A abordagem relacional é usada principalmente em sistemas de apoio à decisão (OLAP), enquanto a multidimensional é usada em sistemas transacionais (OLTP).",
+ "A abordagem multidimensional facilita a análise de grandes volumes de dados organizados em dimensões e métricas.",
+ "Em uma abordagem relacional, os dados são organizados em cubos, o que facilita a análise em tempo real.",
+ "A abordagem multidimensional não suporta agregações de dados ou cálculos como somas e médias."]},
+
+{type:"q", n:68, q:"Uma equipe de desenvolvimento está trabalhando em um projeto importante usando Scrum. Durante o Daily Scrum, um dos desenvolvedores comenta que está com dificuldades para concluir uma tarefa e provavelmente não conseguirá terminá-la até o fim do Sprint. Diante disso, o Scrum Master sugere que a equipe pense em como reorganizar as tarefas para garantir que o objetivo do Sprint ainda seja alcançado.\n\nPara ajudar a equipe a continuar no caminho certo, o Scrum Master deve",
+ opts:["redistribuir as tarefas por conta própria, sem envolver a equipe, para garantir que tudo seja concluído a tempo.",
+ "incentivar a equipe a discutir o problema e encontrar uma solução colaborativa, removendo qualquer obstáculo, mas sem interferir demais.",
+ "assumir a tarefa do desenvolvedor, garantindo que o prazo seja cumprido.",
+ "escalar o problema ao Product Owner, deixando que ele reorganize as prioridades e tarefas.",
+ "encerrar o Sprint mais cedo, já que a tarefa não será concluída."]},
+
+{type:"q", n:69, q:"No contexto do gerenciamento de projetos, uma abordagem Ágil Híbrida é caracterizada por",
+ opts:["utilizar exclusivamente metodologias ágeis em todos os aspectos do projeto.",
+ "combinar práticas ágeis com métodos tradicionais de gerenciamento de projetos para atender às necessidades específicas da equipe e do projeto.",
+ "adotar apenas as cerimônias do Scrum, sem considerar outros métodos.",
+ "implementar um plano fixo e detalhado antes de iniciar o projeto, sem revisões.",
+ "focar unicamente na documentação, ignorando a interação com a equipe."]},
+
+{type:"q", n:70, q:"A equipe de marketing resolveu mudar as coisas nessa eleição e escolheu usar o Scrum. Na reunião de planejamento do Sprint, o coordenador de campanha (Product Owner) apresentou uma lista de tarefas essenciais: criar conteúdo para as redes sociais, produzir vídeos e organizar eventos locais. Um dos membros da equipe sugeriu que todas as tarefas fossem incluídas no Sprint, mas, dada a complexidade, não devem caber dentro do Sprint.\n\nAssinale a opção que indica como a equipe de marketing deveria lidar com a seleção das tarefas para o Sprint.",
+ opts:["O membro da equipe está certo em querer incluir todas as tarefas, já que campanhas eleitorais são imprevisíveis e mudanças de última hora podem acontecer.",
+ "A equipe deve priorizar as tarefas que podem ser concluídas dentro do Sprint, levando em conta a capacidade de trabalho e o tempo disponível, para garantir que os objetivos mais importantes da campanha sejam alcançados.",
+ "O coordenador de campanha (Product Owner) deve decidir sozinho quais tarefas serão incluídas no Sprint, sem consultar o restante da equipe.",
+ "A equipe deve colocar o máximo de tarefas possível no Sprint para cobrir todas as frentes da campanha, mesmo que algumas não sejam finalizadas.",
+ "O Scrum Master deve adicionar mais tarefas ao Sprint durante o processo, se perceber que a equipe está avançando rápido demais."]}
+];
+
+/* ===================== RENDER ===================== */
+const quizEl = document.getElementById("quiz");
+const LETTERS = ["A","B","C","D","E"];
+const answers = {}; // n -> letter chosen
+let totalQuestions = 0;
+
+DATA.forEach(item=>{
+  if(item.type==="section"){
+    const div=document.createElement("div");
+    div.className="section-divider";
+    div.innerHTML=`<span class="tag">${item.label}</span><hr>`;
+    quizEl.appendChild(div);
+  } else if(item.type==="passage"){
+    const div=document.createElement("div");
+    div.className="passage";
+    div.innerHTML=`<span class="p-label">${item.label}</span>${escapeHtml(item.text)}`;
+    quizEl.appendChild(div);
+  } else if(item.type==="q"){
+    totalQuestions++;
+    const card=document.createElement("div");
+    card.className="q-card";
+    card.id="q"+item.n;
+    const isAnulada = ANULADAS.includes(item.n);
+    card.innerHTML = `
+      <div class="q-head">
+        <div class="q-num">${item.n}</div>
+        <div class="q-text">${escapeHtml(item.q)}</div>
+        <span class="q-flag" style="display:none"></span>
+      </div>
+      <div class="opts">
+        ${item.opts.map((o,i)=>`
+          <label class="opt" data-letter="${LETTERS[i]}">
+            <input type="radio" name="q${item.n}" value="${LETTERS[i]}">
+            <span class="bubble">${LETTERS[i]}</span>
+            <span class="otext">${escapeHtml(o)}</span>
+          </label>`).join("")}
+      </div>
+      ${isAnulada?'<div style="margin-top:10px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;color:var(--anul);">* Questão anulada no gabarito oficial — não pontua.</div>':''}
+    `;
+    quizEl.appendChild(card);
+
+    card.querySelectorAll(".opt").forEach(optEl=>{
+      optEl.addEventListener("click",()=>{
+        card.querySelectorAll(".opt").forEach(o=>o.classList.remove("selected"));
+        optEl.classList.add("selected");
+        optEl.querySelector("input").checked=true;
+        answers[item.n]=optEl.dataset.letter;
+        updateTracker();
+      });
+    });
+  }
+});
+
+function escapeHtml(str){
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function updateTracker(){
+  const answered = Object.keys(answers).length;
+  document.getElementById("trackerCount").textContent = `${answered} / ${totalQuestions} respondidas`;
+  document.getElementById("trackerFill").style.width = (answered/totalQuestions*100)+"%";
+}
+
+document.getElementById("btnCorrigir").addEventListener("click", corrigir);
+
+function corrigir(){
+  let acertos=0, erros=0, brancos=0, anuladasCount=0;
+  const wrongList=[];
+
+  Object.keys(ANSWER_KEY).forEach(k=>{
+    const n=Number(k);
+    const card=document.getElementById("q"+n);
+    if(!card) return;
+    const flag=card.querySelector(".q-flag");
+    const chosen=answers[n];
+    const correctLetter=ANSWER_KEY[n];
+    const isAnulada = ANULADAS.includes(n);
+
+    card.querySelectorAll(".opt").forEach(o=>o.classList.remove("answer"));
+
+    if(isAnulada){
+      card.classList.add("anulada");
+      flag.textContent="ANULADA"; flag.className="q-flag anul"; flag.style.display="inline-block";
+      anuladasCount++;
+      return;
+    }
+    if(!chosen){
+      brancos++;
+      card.classList.add("wrong");
+      flag.textContent="EM BRANCO"; flag.className="q-flag bad"; flag.style.display="inline-block";
+      const correctOpt=card.querySelector(`.opt[data-letter="${correctLetter}"]`);
+      if(correctOpt) correctOpt.classList.add("answer");
+      wrongList.push(n);
+      return;
+    }
+    if(chosen===correctLetter){
+      acertos++;
+      card.classList.add("correct");
+      flag.textContent="CORRETA"; flag.className="q-flag ok"; flag.style.display="inline-block";
+    } else {
+      erros++;
+      card.classList.add("wrong");
+      flag.textContent="ERRADA — GABARITO: "+correctLetter; flag.className="q-flag bad"; flag.style.display="inline-block";
+      const correctOpt=card.querySelector(`.opt[data-letter="${correctLetter}"]`);
+      if(correctOpt) correctOpt.classList.add("answer");
+      wrongList.push(n);
+    }
+  });
+
+  const validQuestions = totalQuestions - anuladasCount;
+  const pct = ((acertos/validQuestions)*100).toFixed(1);
+
+  const resultEl=document.getElementById("result");
+  resultEl.style.display="block";
+  resultEl.innerHTML=`
+    <h2>Resultado do simulado</h2>
+    <div class="score-row">
+      <div class="score-big mono">${acertos} / ${validQuestions}</div>
+      <div>acertos <span style="color:var(--gold);font-weight:700;">(${pct}%)</span></div>
+      <button class="redo" id="btnRefazer">Refazer do zero</button>
+    </div>
+    <div class="breakdown">
+      <span><b>${acertos}</b> corretas</span>
+      <span><b>${erros}</b> erradas</span>
+      <span><b>${brancos}</b> em branco</span>
+      <span><b>${anuladasCount}</b> anulada(s), desconsiderada(s)</span>
+    </div>
+  `;
+  document.getElementById("btnRefazer").addEventListener("click",()=>location.reload());
+  resultEl.scrollIntoView({behavior:"smooth", block:"start"});
+}
+</script>
+</body>
+</html>
